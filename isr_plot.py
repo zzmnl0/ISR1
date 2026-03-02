@@ -141,7 +141,7 @@ df_zi.index.name   = 'Time (UTC)'
 df_zi.columns.name = 'Altitude (km)'
 
 excel_path = os.path.join(excel_dir, f'{base_name}.xlsx')
-with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
+with pd.ExcelWriter(excel_path) as writer:
     df_zi.to_excel(writer, sheet_name='Log10_Ne_Grid')
 
 print(f"填充数据已保存至: {excel_path}")
