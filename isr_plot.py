@@ -10,9 +10,15 @@ import os
 file_path = r'C:\Users\12238\Downloads\MAD6400_2024-09-02_beata_60@uhfa.hdf5'
 
 # ==================== 输出目录 ====================
-base_name = os.path.splitext(os.path.basename(file_path))[0]
-output_dir = os.path.join(os.path.dirname(file_path), base_name)
-os.makedirs(output_dir, exist_ok=True)
+# 结构：<HDF5所在目录>/ISR_output/png/
+#                                 /excel/
+base_name  = os.path.splitext(os.path.basename(file_path))[0]
+root_dir   = os.path.dirname(file_path)
+output_dir = os.path.join(root_dir, 'ISR_output')
+png_dir    = os.path.join(output_dir, 'png')
+excel_dir  = os.path.join(output_dir, 'excel')
+os.makedirs(png_dir,   exist_ok=True)
+os.makedirs(excel_dir, exist_ok=True)
 
 # ==================== 读取 HDF5 数据 ====================
 print(f"正在读取文件: {file_path}")
@@ -72,7 +78,7 @@ plt.xticks(rotation=45)
 ax1.set_ylim(alt_min, alt_max)
 plt.tight_layout()
 
-scatter_png = os.path.join(output_dir, f'{base_name}_scatter.png')
+scatter_png = os.path.join(png_dir, f'{base_name}_scatter.png')
 plt.savefig(scatter_png, dpi=150, bbox_inches='tight')
 print(f"散点图已保存至: {scatter_png}")
 plt.close(fig1)
@@ -114,7 +120,7 @@ plt.xticks(rotation=45)
 ax2.set_ylim(alt_min, alt_max)
 plt.tight_layout()
 
-filled_png = os.path.join(output_dir, f'{base_name}_filled.png')
+filled_png = os.path.join(png_dir, f'{base_name}_filled.png')
 plt.savefig(filled_png, dpi=150, bbox_inches='tight')
 print(f"插值图已保存至: {filled_png}")
 plt.close(fig2)
@@ -134,7 +140,7 @@ df_zi = pd.DataFrame(
 df_zi.index.name   = 'Time (UTC)'
 df_zi.columns.name = 'Altitude (km)'
 
-excel_path = os.path.join(output_dir, f'{base_name}.xlsx')
+excel_path = os.path.join(excel_dir, f'{base_name}.xlsx')
 with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
     df_zi.to_excel(writer, sheet_name='Log10_Ne_Grid')
 
