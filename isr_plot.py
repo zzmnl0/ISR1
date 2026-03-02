@@ -50,6 +50,11 @@ alt_min = np.floor(alt_clean.min() / 10) * 10
 alt_max = np.ceil(alt_clean.max()  / 10) * 10
 print(f"高度范围: [{alt_min:.0f}, {alt_max:.0f}] km")
 
+# 时间范围（从实际数据读取，不做任何扩展）
+time_start_dt = pd.to_datetime(time_clean.min(), unit='s')
+time_end_dt   = pd.to_datetime(time_clean.max(), unit='s')
+print(f"时间范围: {time_start_dt}  ~  {time_end_dt} UTC")
+
 # 从文件名提取日期用于标题（格式：MAD6400_YYYY-MM-DD_...）
 parts = base_name.split('_')
 date_str = parts[1] if len(parts) > 1 else ''
@@ -73,9 +78,11 @@ ax1.set_title(
     f'EISCAT Tromsø UHF Radar - Electron Density (Ne) Scatter - {date_str}',
     fontsize=14
 )
+ax1.set_xlim(time_start_dt, time_end_dt)
+ax1.set_ylim(alt_min, alt_max)
+ax1.xaxis.set_major_locator(mdates.AutoDateLocator())
 ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
 plt.xticks(rotation=45)
-ax1.set_ylim(alt_min, alt_max)
 plt.tight_layout()
 
 scatter_png = os.path.join(png_dir, f'{base_name}_scatter.png')
@@ -115,9 +122,11 @@ ax2.set_title(
     f'EISCAT Tromsø UHF Radar - Electron Density (Ne) Interpolated - {date_str}',
     fontsize=14
 )
+ax2.set_xlim(time_start_dt, time_end_dt)
+ax2.set_ylim(alt_min, alt_max)
+ax2.xaxis.set_major_locator(mdates.AutoDateLocator())
 ax2.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
 plt.xticks(rotation=45)
-ax2.set_ylim(alt_min, alt_max)
 plt.tight_layout()
 
 filled_png = os.path.join(png_dir, f'{base_name}_filled.png')
@@ -141,7 +150,7 @@ df_zi.index.name   = 'Time (UTC)'
 df_zi.columns.name = 'Altitude (km)'
 
 excel_path = os.path.join(excel_dir, f'{base_name}.xlsx')
-with pd.ExcelWriter(excel_path) as writer:
+with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
     df_zi.to_excel(writer, sheet_name='Log10_Ne_Grid')
 
 print(f"填充数据已保存至: {excel_path}")
