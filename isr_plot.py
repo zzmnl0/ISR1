@@ -142,12 +142,12 @@ time_labels = pd.to_datetime(time_grid, unit='s').strftime('%Y-%m-%d %H:%M:%S')
 alt_labels  = [f'{a:.1f}' for a in alt_grid]
 
 df_zi = pd.DataFrame(
-    ZI.T,                     # 转置：插值结果原为 (高度, 时间)，转为 (时间, 高度)
-    index=time_labels,
-    columns=alt_labels
+    ZI,                        # 行 = 高度，列 = 时间
+    index=alt_labels,
+    columns=time_labels
 )
-df_zi.index.name   = 'Time (UTC)'
-df_zi.columns.name = 'Altitude (km)'
+df_zi.index.name   = 'Altitude (km)'
+df_zi.columns.name = 'Time (UTC)'
 
 excel_path = os.path.join(excel_dir, f'{base_name}.xlsx')
 with pd.ExcelWriter(excel_path, engine='openpyxl') as writer:
